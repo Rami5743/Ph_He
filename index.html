@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-title-he="מקלדת עברית פונטית לאנדרואיד" data-title-en="Phonetic Hebrew Keyboard for Android">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מקלדת עברית פונטית לאנדרואיד</title>
+<script>
+(function () {
+  "use strict";
+  // The address uses the short codes; <html lang> carries the full tag,
+  // because the English is American English, as the flag says.
+  var DIR = { he: "rtl", en: "ltr" };
+  var TAG = { he: "he", en: "en-US" };
+  var DEFAULT = "he";
+  var root = document.documentElement;
+
+  // The address alone decides: bare = Hebrew, ?lang=en = English.
+  // #en is accepted too, for pages that used to switch by hash.
+  function fromAddress() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (DIR[q]) return q;
+    if (location.hash === "#en") return "en";
+    return DEFAULT;
+  }
+
+  function apply(lang) {
+    root.lang = TAG[lang];
+    root.dir = DIR[lang];
+    var t = root.getAttribute("data-title-" + lang);
+    if (t) document.title = t;
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
+    });
+    // A link whose target has an English version of its own says so in
+    // data-href-en; the Hebrew target is remembered the first time round.
+    document.querySelectorAll("a[data-href-en]").forEach(function (a) {
+      if (!a.hasAttribute("data-href-he")) a.setAttribute("data-href-he", a.getAttribute("href"));
+      a.setAttribute("href", a.getAttribute("data-href-" + lang));
+    });
+  }
+
+  function choose(lang) {
+    var url = new URL(location.href);
+    url.searchParams.delete("lang");
+    if (url.hash === "#en") url.hash = "";
+    if (lang !== DEFAULT) url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    apply(lang);
+  }
+
+  var lang = fromAddress();
+  root.lang = TAG[lang];
+  root.dir = DIR[lang];
+  document.addEventListener("DOMContentLoaded", function () { apply(lang); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-set-lang]");
+    if (!b || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    lang = b.getAttribute("data-set-lang");
+    choose(lang);
+  });
+})();
+</script>
+<link rel="alternate" hreflang="he" href="https://rami5743.github.io/Ph_He/">
+<link rel="alternate" hreflang="en-US" href="https://rami5743.github.io/Ph_He/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://rami5743.github.io/Ph_He/">
+<meta name="description" content="מקלדת עברית פונטית לאנדרואיד: האותיות העבריות יושבות על מקשי האותיות הלועזיות המקבילות.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="site/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="site/icon-180.png">
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --text: #1b1f27;
+    --muted: #5f6675;
+    --line: #dfe3ea;
+    --accent: #2f6fe0;
+    --accent-ink: #ffffff;
+    --soft: #eaf1fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11141a; --card: #1a1e26; --text: #eef1f6; --muted: #9aa3b2;
+      --line: #2b313c; --accent: #6b9cf2; --accent-ink: #0d1424; --soft: #1b2638;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11141a; --card: #1a1e26; --text: #eef1f6; --muted: #9aa3b2;
+    --line: #2b313c; --accent: #6b9cf2; --accent-ink: #0d1424; --soft: #1b2638;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.7; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem 16px 4rem; }
+  .top { display: flex; justify-content: flex-end; margin: 0 0 1.5rem; }
+  /* Each text exists twice, marked data-l="he" and data-l="en";
+     only the one matching the page's language is shown. */
+  [translate="no"] { unicode-bidi: isolate; }
+  html[lang="he"] [data-l="en"],
+  html[lang|="en"] [data-l="he"] { display: none !important; }
+
+  .lang-switch { display: flex; gap: 6px; }
+  .lang-switch a {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding-block: 3px; padding-inline: 4px 9px;
+    border: 1px solid var(--line, #d9d6cd); border-radius: 7px;
+    color: inherit; text-decoration: none; font-size: 0.85rem; line-height: 1.4;
+    opacity: 0.55; transition: opacity .15s ease, border-color .15s ease;
+  }
+  .lang-switch a:hover { opacity: 0.85; }
+  .lang-switch a:focus-visible { outline: 2px solid var(--accent, #333); outline-offset: 2px; }
+  html[lang="he"] .lang-switch [data-set-lang="he"],
+  html[lang|="en"] .lang-switch [data-set-lang="en"] {
+    opacity: 1; border-color: var(--accent, #333);
+  }
+  .lang-switch svg { width: 24px; height: 17px; display: block; flex: none; border-radius: 2px; }
+  .hero { display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; }
+  .hero img { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0; letter-spacing: -0.01em; }
+  .lead { font-size: 1.08rem; margin: 0 0 1.5rem; }
+  .download {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: var(--accent); color: var(--accent-ink); text-decoration: none;
+    font-weight: 600; font-size: 1.05rem; padding: 0.75rem 1.3rem; border-radius: 12px;
+  }
+  .download:hover { filter: brightness(1.07); }
+  .download:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .download svg { width: 20px; height: 20px; flex: none; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 0.6rem 0 2.5rem; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 0.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
+  ol.steps { margin: 0; padding-inline-start: 1.3rem; }
+  ol.steps li + li { margin-top: 0.6rem; }
+  .note { color: var(--muted); font-size: 0.93rem; margin: 0.8rem 0 0; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+  ul.facts { margin: 0; padding-inline-start: 1.2rem; }
+  ul.facts li + li { margin-top: 0.5rem; }
+  kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 0.35em;
+    unicode-bidi: isolate;
+  }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+  <nav class="lang-switch" aria-label="שפה · Language">
+    <a href="?lang=he" data-set-lang="he" hreflang="he" lang="he" dir="rtl">
+      <svg viewBox="0 0 33 24" aria-hidden="true"><rect width="33" height="24" fill="#fff"/><rect y="2.5" width="33" height="3" fill="#0038b8"/><rect y="18.5" width="33" height="3" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="1.1"><path d="M16.5 7.6l3.4 5.9h-6.8z"/><path d="M16.5 16.4l-3.4-5.9h6.8z"/></g></svg>
+      <span>עברית</span>
+    </a>
+    <a href="?lang=en" data-set-lang="en" hreflang="en-US" lang="en-US" dir="ltr">
+      <svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#b22234"/><rect y="2.308" width="60" height="2.308" fill="#fff"/><rect y="6.923" width="60" height="2.308" fill="#fff"/><rect y="11.538" width="60" height="2.308" fill="#fff"/><rect y="16.154" width="60" height="2.308" fill="#fff"/><rect y="20.769" width="60" height="2.308" fill="#fff"/><rect y="25.385" width="60" height="2.308" fill="#fff"/><rect width="24" height="16.154" fill="#3c3b6e"/><g fill="#fff"><circle cx="3.43" cy="1.62" r="0.62"/><circle cx="6.86" cy="1.62" r="0.62"/><circle cx="10.29" cy="1.62" r="0.62"/><circle cx="13.71" cy="1.62" r="0.62"/><circle cx="17.14" cy="1.62" r="0.62"/><circle cx="20.57" cy="1.62" r="0.62"/><circle cx="4.0" cy="3.23" r="0.62"/><circle cx="8.0" cy="3.23" r="0.62"/><circle cx="12.0" cy="3.23" r="0.62"/><circle cx="16.0" cy="3.23" r="0.62"/><circle cx="20.0" cy="3.23" r="0.62"/><circle cx="3.43" cy="4.85" r="0.62"/><circle cx="6.86" cy="4.85" r="0.62"/><circle cx="10.29" cy="4.85" r="0.62"/><circle cx="13.71" cy="4.85" r="0.62"/><circle cx="17.14" cy="4.85" r="0.62"/><circle cx="20.57" cy="4.85" r="0.62"/><circle cx="4.0" cy="6.46" r="0.62"/><circle cx="8.0" cy="6.46" r="0.62"/><circle cx="12.0" cy="6.46" r="0.62"/><circle cx="16.0" cy="6.46" r="0.62"/><circle cx="20.0" cy="6.46" r="0.62"/><circle cx="3.43" cy="8.08" r="0.62"/><circle cx="6.86" cy="8.08" r="0.62"/><circle cx="10.29" cy="8.08" r="0.62"/><circle cx="13.71" cy="8.08" r="0.62"/><circle cx="17.14" cy="8.08" r="0.62"/><circle cx="20.57" cy="8.08" r="0.62"/><circle cx="4.0" cy="9.69" r="0.62"/><circle cx="8.0" cy="9.69" r="0.62"/><circle cx="12.0" cy="9.69" r="0.62"/><circle cx="16.0" cy="9.69" r="0.62"/><circle cx="20.0" cy="9.69" r="0.62"/><circle cx="3.43" cy="11.31" r="0.62"/><circle cx="6.86" cy="11.31" r="0.62"/><circle cx="10.29" cy="11.31" r="0.62"/><circle cx="13.71" cy="11.31" r="0.62"/><circle cx="17.14" cy="11.31" r="0.62"/><circle cx="20.57" cy="11.31" r="0.62"/><circle cx="4.0" cy="12.92" r="0.62"/><circle cx="8.0" cy="12.92" r="0.62"/><circle cx="12.0" cy="12.92" r="0.62"/><circle cx="16.0" cy="12.92" r="0.62"/><circle cx="20.0" cy="12.92" r="0.62"/><circle cx="3.43" cy="14.54" r="0.62"/><circle cx="6.86" cy="14.54" r="0.62"/><circle cx="10.29" cy="14.54" r="0.62"/><circle cx="13.71" cy="14.54" r="0.62"/><circle cx="17.14" cy="14.54" r="0.62"/><circle cx="20.57" cy="14.54" r="0.62"/></g></svg>
+      <span>English</span>
+    </a>
+  </nav>
+  </header>
+
+  <div class="hero">
+    <img src="site/icon-192.png" width="64" height="64" alt="">
+    <h1><span data-l="he">מקלדת עברית פונטית לאנדרואיד</span><span data-l="en" lang="en-US">Phonetic Hebrew Keyboard for Android</span></h1>
+  </div>
+
+  <p class="lead" data-l="he">האותיות העבריות יושבות על המקשים של האותיות הלועזיות המקבילות להן: ש על <kbd translate="no">W</kbd>, ר על <kbd translate="no">R</kbd>, ת על <kbd translate="no">T</kbd>. זאת אותה הפריסה בדיוק כמו המקלדת הפונטית לווינדוס, וכל מקש נותן בטלפון בדיוק את מה שהוא נותן במחשב.</p><p class="lead" data-l="en" lang="en-US">The Hebrew letters sit on the keys of the Latin letters they sound like: <span lang="he" translate="no">ש</span> on <kbd>W</kbd>, <span lang="he" translate="no">ר</span> on <kbd>R</kbd>, <span lang="he" translate="no">ת</span> on <kbd>T</kbd>. It is exactly the layout of the phonetic Hebrew keyboard for Windows, and every key gives on the phone what it gives on the computer.</p>
+
+  <a class="download" href="dist/he-ph1-keyboard.apk" download>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+    <span data-l="he">הורדת האפליקציה</span><span data-l="en" lang="en-US">Download the app</span>
+  </a>
+  <p class="meta" data-l="he">קובץ התקנה לאנדרואיד, 25 קילובייט. בלי הרשאות ובלי גישה לרשת.</p><p class="meta" data-l="en" lang="en-US">An Android install file, 25 KB. No permissions, no network access.</p>
+
+  <h2><span data-l="he">התקנה</span><span data-l="en" lang="en-US">Installing</span></h2>
+  <div class="card">
+    <ol class="steps" data-l="he">
+      <li>לפתוח את הדף הזה בדפדפן של הטלפון וללחוץ על הורדת האפליקציה.</li>
+      <li>לפתוח את הקובץ שירד. הטלפון ישאל אם מותר להתקין אפליקציות מהמקור הזה: לאשר, פעם אחת.</li>
+      <li>באפליקציה יש שני כפתורים, ולוחצים עליהם לפי הסדר. הראשון פותח את רשימת המקלדות של הטלפון, ושם מדליקים את "עברית פונטית". השני פותח את בוחר המקלדות, ושם בוחרים בה.</li>
+      <li>בתחתית המסך של האפליקציה יש שדה טקסט, ואפשר לנסות בו את המקלדת מיד.</li>
+    </ol>
+    <ol class="steps" data-l="en" lang="en-US">
+      <li>Open this page in the phone's browser and tap "Download the app."</li>
+      <li>Open the downloaded file. The phone asks whether apps may be installed from this source: allow it, once.</li>
+      <li>The app shows two buttons, to be tapped in order. The first opens the phone's list of keyboards, where "<span lang="he" translate="no">עברית פונטית</span>" (Phonetic Hebrew) is switched on. The second opens the keyboard picker, where it is chosen.</li>
+      <li>At the bottom of the app's screen is a text field to try the keyboard in right away.</li>
+    </ol>
+    <p class="note" data-l="he">בזמן ההפעלה הטלפון מזהיר שמקלדת יכולה לראות את מה שמקלידים. זאת האזהרה שמופיעה לכל מקלדת. המקלדת הזאת לא מבקשת שום הרשאה ולא ניגשת לרשת.</p><p class="note" data-l="en" lang="en-US">While switching it on, the phone warns that a keyboard can see what is typed. That is the warning every keyboard gets; this one asks for no permissions and never goes online.</p>
+    <p class="note" data-l="he">ג'ימייל חוסם קבצי התקנה של אנדרואיד כקובץ מצורף, גם בתוך קובץ דחוס. אם לא מורידים ישירות מהדף, אפשר להעלות את הקובץ לדרייב ולפתוח אותו משם.</p><p class="note" data-l="en" lang="en-US">Gmail blocks Android install files as attachments, even inside a zip. If downloading from this page is not an option, put the file on Google Drive and open it from there.</p>
+  </div>
+
+  <h2><span data-l="he">הפריסה</span><span data-l="en" lang="en-US">The layout</span></h2>
+  <figure>
+    <img src="docs/keyboard-layers.png" width="1080" height="1576" alt="שתי השכבות של המקלדת, עברית ואנגלית, זו לצד זו.">
+    <figcaption><span data-l="he">השכבה העברית מעל האנגלית. בכל מקש, התו העליון יוצא בלחיצה רגילה, והתחתון עם מקש ההחלפה. לחיצה שנייה על ההחלפה נועלת אותה, ושלישית משחררת.</span><span data-l="en" lang="en-US">The Hebrew layer is above the English one. On each key, the top character is a plain tap and the bottom one comes with Shift. A second tap on Shift locks it; a third releases it.</span></figcaption>
+  </figure>
+
+  <div class="card" style="margin-top:1rem">
+    <ul class="facts" data-l="he">
+      <li>מקש <kbd translate="no">?123</kbd> פותח שכבה של ספרות וסימנים, עם סימני הפיסוק של הפריסה המקורית ועם סימן השקל.</li>
+      <li>המקש שלידו מחליף בין עברית לאנגלית. האנגלית היא פריסה לועזית רגילה על אותם המקשים, כך שכל מקש נותן את האות העברית או את האות הלועזית המקבילה לה. על מקש הרווח כתוב באיזו שפה נמצאים.</li>
+      <li>לחיצה ארוכה על מקש השפה פותחת את רשימת המקלדות של הטלפון, למעבר למקלדת אחרת. השפה שנבחרה נשמרת גם כשעוברים בין שדות.</li>
+    </ul>
+    <ul class="facts" data-l="en" lang="en-US">
+      <li>The <kbd>?123</kbd> key opens a layer of digits and symbols, with the punctuation of the original layout and the shekel sign.</li>
+      <li>The key next to it switches between Hebrew and English. The English is a plain QWERTY on the same keys, so each key gives either the Hebrew letter or the Latin letter it stands for. The space bar shows which language is on.</li>
+      <li>Holding the language key down opens the phone's list of keyboards, to move to another keyboard. The chosen language stays when moving between text fields.</li>
+    </ul>
+  </div>
+
+  <h2><span data-l="he">שלושה דברים שנראים כמו טעות</span><span data-l="en" lang="en-US">Three things that look like mistakes</span></h2>
+  <div class="card">
+    <p style="margin:0 0 0.6rem" data-l="he">הם בכוונה, כדי שהמקלדת בטלפון תתנהג בדיוק כמו זאת שבמחשב:</p><p style="margin:0 0 0.6rem" data-l="en" lang="en-US">They are deliberate, so the phone keyboard behaves exactly like the one on the computer:</p>
+    <ul class="facts" data-l="he">
+      <li>המקש <kbd translate="no">E</kbd> נותן את האות הלועזית <kbd translate="no">e</kbd> ולא אות עברית.</li>
+      <li>כמה אותיות יושבות על יותר ממקש אחד: ק, ו, פ ו־ט.</li>
+      <li>מקש שאין על ההחלפה שלו אות עברית נותן עם ההחלפה את האות הלועזית הגדולה שלו.</li>
+    </ul>
+    <ul class="facts" data-l="en" lang="en-US">
+      <li>The <kbd>E</kbd> key gives the Latin letter <kbd>e</kbd>, not a Hebrew letter.</li>
+      <li>Some letters sit on more than one key: <span lang="he" translate="no">ק</span>, <span lang="he" translate="no">ו</span>, <span lang="he" translate="no">פ</span> and <span lang="he" translate="no">ט</span>.</li>
+      <li>A key with no Hebrew letter on its Shift position gives its Latin capital with Shift.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p style="margin:0" data-l="he">הקוד, ותיאור מלא של הפריסה, נמצאים <a href="https://github.com/Rami5743/Ph_He">בגיטהב</a>.</p><p style="margin:0" data-l="en" lang="en-US">The code, and a full description of the layout, are <a href="https://github.com/Rami5743/Ph_He">on GitHub</a>.</p>
+  </footer>
+</div>
+</body>
+</html>
